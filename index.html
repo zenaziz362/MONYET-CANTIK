@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>New Year Update - Orang tamvan</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- RESET & GLOBAL --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: black;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Fira Code', monospace;
+            color: #e0e0e0;
+            overflow-x: hidden; 
+            overflow-y: auto;   
+        }
+
+        /* --- LAYAR 1: TAHUN 2025 --- */
+        #screen-2025 {
+            text-align: center;
+            opacity: 1;
+            transition: opacity 1s ease-out;
+            z-index: 10;
+            width: 90%;
+            padding: 20px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .old-year {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #555;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .status-text {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .btn-update {
+            background: transparent;
+            color: #00ffff;
+            border: 2px solid #00ffff;
+            padding: 15px 30px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            max-width: 100%;
+        }
+
+        .btn-update:hover {
+            background: #00ffff;
+            color: black;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+        }
+
+        /* --- LAYAR 2: CANVAS KEMBANG API --- */
+        #canvas-fireworks {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5;
+            display: none;
+            pointer-events: none;
+        }
+
+        /* --- LAYAR 3: TAHUN 2026 --- */
+        #screen-2026 {
+            display: none;
+            background-color: #080808;
+            width: 600px;
+            max-width: 95%;
+            padding: 30px;
+            margin: 40px auto;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2), inset 0 0 2px rgba(0, 255, 255, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            text-align: center;
+            z-index: 20;
+            animation: popUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .glitch-title {
+            font-size: 4rem;
+            font-weight: 700;
+            color: white;
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .glitch-title::before, .glitch-title::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #080808;
+        }
+        .glitch-title::before {
+            left: 2px; text-shadow: -2px 0 #00ffff; clip: rect(24px, 550px, 90px, 0); animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+        .glitch-title::after {
+            left: -2px; text-shadow: -2px 0 #ff00ff; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        .typing-container { display: block; width: 100%; text-align: center; }
+        .typing-text {
+            font-size: 1.1rem; color: #e0e0e0; overflow: hidden; border-right: .15em solid #00ffff;
+            white-space: nowrap; margin: 0 auto; letter-spacing: .10em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+            max-width: fit-content;
+        }
+
+        .motivation-box {
+            margin-top: 30px; margin-bottom: 30px; padding: 20px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: 8px; border-left: 3px solid #00ffff;
+            text-align: left; opacity: 0;
+            animation: fadeIn 1s ease-in forwards 3.5s;
+        }
+        .motivation-text { font-size: 0.95rem; line-height: 1.6; color: #ccc; }
+        .highlight-bold { color: #fff; font-weight: bold; }
+
+        /* --- KOLOM PESAN & HARAPAN (PADLET) --- */
+        .wishes-section {
+            margin-top: 30px;
+            opacity: 0;
+            animation: fadeIn 1s ease-in forwards 4.5s;
+        }
+        .wishes-title {
+            font-size: 1rem; color: #00ffff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .iframe-container {
+            width: 100%;
+            height: 500px; /* Tinggi disesuaikan agar nyaman dibaca */
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .separator { border: none; height: 1px; background-color: rgba(255, 255, 255, 0.1); margin-bottom: 20px; margin-top: 20px;}
+        footer { text-align: right; font-size: 0.8rem; color: #888; }
+        .footer-highlight { color: #00ffff; font-weight: bold; }
+
+        /* Animations */
+        @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #00ffff; } }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes glitch-anim { 0% { clip: rect(33px, 9999px, 11px, 0); } 100% { clip: rect(63px, 9999px, 38px, 0); } }
+        @keyframes glitch-anim-2 { 0% { clip: rect(88px, 9999px, 18px, 0); } 100% { clip: rect(92px, 9999px, 4px, 0); } }
+
+        /* Media Queries */
+        @media screen and (max-width: 768px) {
+            .old-year { font-size: 3.5rem; }
+            .btn-update { font-size: 1rem; width: 100%; }
+            .glitch-title { font-size: 3rem; }
+            .typing-text { font-size: 0.75rem; letter-spacing: 0.05em; }
+            #screen-2026 { padding: 20px; width: 95%; margin-top: 20px; margin-bottom: 20px;}
+            .iframe-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-2025">
+        <h1 class="old-year">2025</h1>
+        <p class="status-text">Terima kasih untuk semua pelajaran di tahun ini.</p>
+        <button class="btn-update" onclick="startTransition()">> BUKA LEMBARAN 2026</button>
+    </div>
+
+    <canvas id="canvas-fireworks"></canvas>
+
+    <div id="screen-2026">
+        <h1 class="glitch-title" data-text="2026">2026</h1>
+        <div class="typing-container">
+            <p class="typing-text">System Update: 2026 Successfully Installed...</p>
+        </div>
+        
+        <div class="motivation-box">
+            <p class="motivation-text">
+                "Oy aku tau di tahun ini km udah bnyak berjuang ngelewatin banyak masalah, entah itu masalah kerjaan , keluarga , teman , dll yang cukup berat.<br><br>
+                Walaupun banyak capekna , km harus tetap semangat ya, aku bangga ngeliat km bs laluin smua masalah, jan insecure yaa km tetap cantik dari awal aku kenal km 2020 sampai sekarang. <span class="highlight-bold">Semangka Lalap.</span><br><br>
+                Semangat kasih, cie yg lebih muda dri aku dasar muda awoakwok, aku sayang ningning."
+            </p>
+        </div>
+
+        <hr class="separator">
+
+       <div class="wishes-section">
+    <h3 class="wishes-title">/// untuk lalap: Harapan 2026</h3>
+
+    <div class="motivation-box" style="opacity:1; animation:none;">
+        <p class="motivation-text">
+            <span class="highlight-bold">SYSTEM LOG 2026</span><br><br>
+            I hope u eventually live the life u truly want to live,  
+            i hope nothing haunts u for too long, and i hope you're always kind to yourself.<br><br>
+
+            Ingat hubungan terpenting dalam hidup km adalah hubungan km dngn dirimu sendiri ,  
+            Km boleh kecewa, insecure dengan diri sendiri tapi jangan sampe km membenci diri km. 
+            Semoga di tahun yg baru km bs menjadi lebih baik, amiin hehe <br><br>
+
+            <span class="highlight-bold">
+            i miss u. i see u. i love ningning.
+            </span>
+        </p>
+    </div>
+</div>
+
+
+        <hr class="separator">
+        <footer>
+            <span class="footer-highlight">&lt;/&gt;</span> with hope by <strong>Pria tamvan 😁</strong>
+        </footer>
+    </div>
+
+    <script>
+        function startTransition() {
+            const screen2025 = document.getElementById('screen-2025');
+            screen2025.style.opacity = '0';
+            setTimeout(() => { screen2025.style.display = 'none'; }, 1000);
+
+            const canvas = document.getElementById('canvas-fireworks');
+            canvas.style.display = 'block';
+            loopFireworks();
+
+            setTimeout(() => {
+                canvas.style.opacity = '0'; 
+                setTimeout(() => { canvas.style.display = 'none'; }, 1000);
+                
+                const screen2026 = document.getElementById('screen-2026');
+                screen2026.style.display = 'block';
+                // Reset scroll ke atas saat halaman baru muncul
+                window.scrollTo(0,0);
+            }, 4000);
+        }
+
+        const canvas = document.getElementById('canvas-fireworks');
+        const ctx = canvas.getContext('2d');
+        let cw = window.innerWidth;
+        let ch = window.innerHeight;
+        canvas.width = cw;
+        canvas.height = ch;
+        const particles = [];
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.velocity = { x: random(-5, 5), y: random(-5, 5) };
+                this.alpha = 1; this.friction = 0.95;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.02;
+            }
+        }
+
+        function createFirework() {
+            const x = random(100, cw - 100);
+            const y = random(100, ch - 300);
+            const colors = ['#ff0040', '#00ffff', '#ffff00', '#00ff00', '#ff00ff'];
+            const color = colors[Math.floor(random(0, colors.length))];
+            for (let i = 0; i < 50; i++) { particles.push(new Particle(x, y, color)); }
+        }
+
+        function loopFireworks() {
+            requestAnimationFrame(loopFireworks);
+            ctx.globalAlpha = 0.1;
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, cw, ch);
+            if (Math.random() < 0.05) { createFirework(); }
+            particles.forEach((particle, index) => {
+                if (particle.alpha > 0) { particle.update(); particle.draw(); }
+                else { particles.splice(index, 1); }
+            });
+        }
+        
+        window.addEventListener('resize', () => {
+            cw = window.innerWidth; ch = window.innerHeight;
+            canvas.width = cw; canvas.height = ch;
+        });
+    </script>
+</body>
+</html>
